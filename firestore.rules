@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function memberDoc() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data; }
+    function isMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && memberDoc().active == true;
+    }
+    function isAdmin() { return isMember() && memberDoc().role == 'admin'; }
+    // Admins can switch rolling off. While it is off, members cannot take a slot themselves.
+    function rollingOpen() {
+      return !exists(/databases/$(database)/documents/settings/rolling)
+        || get(/databases/$(database)/documents/settings/rolling).data.enabled != false;
+    }
+    function validSlot(s) {
+      return s in ['cross-1','candle-1','candle-2','candle-3','candle-4','bell-1','main-1','main-2','main-3','main-4'];
+    }
+
+    // Member accounts: only admins manage them. A member can read their own record
+    // and switch off their own "must change password" flag.
+    match /members/{uid} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChange'])
+        && request.resource.data.mustChange == false);
+    }
+
+    // Maps an ID number to its hidden login email (needed before sign-in).
+    match /loginIds/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Settings (for example whether members may roll). Everyone reads, only admins write.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Visitors can read announcements; only admins write them.
+    match /announcements/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Sunday roster. Everyone can read it. A member can add ONE slot for themselves.
+    match /masses/{date}/slots/{slot} {
+      allow read: if true;
+      allow create: if validSlot(slot) && (isAdmin() || (isMember() && rollingOpen()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == memberDoc().name
+        && !exists(/databases/$(database)/documents/masses/$(date)/people/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/masses/$(date)/people/$(request.auth.uid)).data.slot == slot));
+      allow delete: if isAdmin();
+    }
+    match /masses/{date}/people/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if isAdmin() || (isMember() && request.auth.uid == uid
+        && getAfter(/databases/$(database)/documents/masses/$(date)/slots/$(request.resource.data.slot)).data.uid == uid);
+      allow delete: if isAdmin();
+    }
+  }
+}

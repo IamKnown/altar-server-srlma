@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Altar Servers of Sta. Rosa</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Welcome / sign-in screen -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <div class="gatebox">
+    <img src="logo.png" alt="Ministry logo">
+    <h2 id="gate-title">Welcome!</h2>
+    <p>Ministry of Altar Servers<br>Sta. Rosa de Lima Mission Area</p>
+    <div id="gate-choice">
+      <button class="btn" type="button" id="to-signin">Member sign in</button>
+      <small>Use your ministry ID number and password</small>
+      <button class="btn alt" type="button" id="as-visitor">Continue as visitor</button>
+      <small>See announcements, assigned servers and about us</small>
+    </div>
+    <form id="signin" class="stack" hidden>
+      <label for="s-id">ID number</label>
+      <input id="s-id" autocomplete="username" autocapitalize="characters" required>
+      <label for="s-pw">Password</label>
+      <input id="s-pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="s-go">Sign in</button>
+      <p class="msg" id="s-msg" role="alert"></p>
+      <button class="x" type="button" id="s-back">Back</button>
+    </form>
+  </div>
+</div>
+
+<header><div class="wrap">
+  <div class="brand"><img src="logo.png" alt="">Altar Servers</div>
+  <div class="tools">
+    <nav><a href="#home" id="nav-home">Home</a><a href="#about" id="nav-about">About</a><a href="#manage" id="nav-manage" hidden>Admin</a></nav>
+    <button class="who" type="button" id="who-btn">Sign in</button>
+  </div>
+</div></header>
+<div class="banner" id="banner" hidden></div>
+
+<main id="page-home">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1><span>Ministry</span> <span class="of">of</span> <span>Altar Servers</span></h1>
+      <p class="area">Sta. Rosa de Lima Mission Area</p>
+      <div class="join" id="memberbox" aria-live="polite"></div>
+    </div>
+    <div class="crestwrap"><img class="crest" src="logo.png" alt="Ministry logo: a cross with a chalice, fleur-de-lis, rose, dove and open book"></div>
+  </div></div>
+
+  <section class="block" style="padding-bottom:0"><div class="wrap">
+    <div class="sechead"><h2>Announcements</h2></div>
+    <form class="post" id="post" hidden>
+      <input id="ptitle" maxlength="80" placeholder="Announcement title" aria-label="Announcement title">
+      <textarea id="pbody" rows="3" maxlength="600" placeholder="Details" aria-label="Announcement details"></textarea>
+      <div class="row"><button class="btn" type="submit" id="pgo">Post announcement</button><button class="btn alt" type="button" id="pcancel" hidden>Cancel edit</button></div>
+      <span class="note" id="pmsg" role="status"></span>
+    </form>
+    <div class="newslist" id="news"><p class="empty">Loading announcements…</p></div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <div class="sechead">
+      <div><h2>Servers for the next Mass</h2><div class="date" id="date"></div></div>
+      <span class="count" id="count">0 of 10 assigned</span>
+    </div>
+    <p class="note" id="status" role="status"></p>
+    <div class="post rollctl" id="rollctl" hidden>
+      <strong>Role rolling for members</strong>
+      <p class="note" id="roll-text"></p>
+      <button class="btn" type="button" id="roll-btn"></button>
+    </div>
+    <form class="post assign" id="assign" hidden>
+      <strong>Assign a server</strong>
+      <div class="row">
+        <select id="a-member" aria-label="Member"></select>
+        <select id="a-slot" aria-label="Role"></select>
+        <button class="btn" type="submit">Assign</button>
+      </div>
+      <span class="note" id="a-msg" role="status"></span>
+    </form>
+    <div class="roles" id="roster"></div>
+    <p class="note" id="adminnote" hidden><button class="x" id="clear" type="button">Clear all for this Sunday</button></p>
+  </div></section>
+</main>
+
+<main id="page-about" hidden>
+  <div class="hero"><div class="wrap" style="display:block">
+    <h1>About our ministry</h1>
+    <p style="max-width:60ch">We are a group of altar servers in our local church who assist at the altar during Holy Mass. <em>(Draft text. Our history, mission and officers will go here.)</em></p>
+  </div></div>
+  <section class="block"><div class="wrap">
+    <div class="sechead"><h2>Roles at Mass</h2></div>
+    <div class="cards">
+      <div class="card"><h3>Cross Bearer (1)</h3><p>Carries the processional cross and leads the procession.</p></div>
+      <div class="card"><h3>Candle Bearers (4)</h3><p>Carry candles in the processions and at the Gospel.</p></div>
+      <div class="card"><h3>Bell (1)</h3><p>Rings the bell at the consecration.</p></div>
+      <div class="card"><h3>Main Servers (4)</h3><p>Assist the priest at the altar with the book, vessels, water and wine.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<main id="page-manage" hidden>
+  <div class="hero"><div class="wrap" style="display:block">
+    <h1>Admin</h1>
+    <p class="area">Manage ministry members</p>
+  </div></div>
+  <section class="block"><div class="wrap">
+    <form class="post" id="addm">
+      <strong>Add a member</strong>
+      <div class="grid2">
+        <div><label for="m-id">ID number</label><input id="m-id" maxlength="20" placeholder="e.g. 0007" required></div>
+        <div><label for="m-name">Full name</label><input id="m-name" maxlength="40" required></div>
+        <div><label for="m-role">Account type</label><select id="m-role"><option value="member">Member</option><option value="admin">Admin</option></select></div>
+        <div><label for="m-pw">Temporary password</label><input id="m-pw" maxlength="30" required></div>
+      </div>
+      <button class="btn" type="submit">Create account</button>
+      <p class="msg" id="m-msg" role="status"></p>
+    </form>
+    <div class="sechead" style="margin-top:28px"><h2>Members</h2><span class="count" id="mcount"></span></div>
+    <div class="mlist" id="mlist"></div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">Ministry of Altar Servers · Sta. Rosa de Lima Mission Area</div></footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Role wheel">
+  <div class="panel">
+    <h2 id="who">Spinning…</h2>
+    <div class="wheelbox"><div class="pointer"></div><svg id="wheel" viewBox="-102 -102 204 204" aria-hidden="true"></svg></div>
+    <div class="result" id="result" role="status"></div>
+    <button class="btn" id="close" type="button" hidden>See the roster</button>
+  </div>
+</div>
+
+<div class="modal" id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="acct-title">
+  <div class="panel left">
+    <h2 id="acct-title">My account</h2>
+    <p id="acct-info"></p>
+    <form class="stack" id="pwform">
+      <strong id="pw-title">Change password</strong>
+      <label for="pw1">New password (at least 6 characters)</label>
+      <input id="pw1" type="password" autocomplete="new-password" required minlength="6">
+      <label for="pw2">Type it again</label>
+      <input id="pw2" type="password" autocomplete="new-password" required minlength="6">
+      <button class="btn" type="submit">Save password</button>
+      <p class="msg" id="pw-msg" role="alert"></p>
+    </form>
+    <div class="row"><button class="btn alt" type="button" id="signout">Sign out</button><button class="x" type="button" id="acct-close">Close</button></div>
+  </div>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
